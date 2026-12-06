@@ -5,7 +5,7 @@
  * minutesInZone(new Date("2026-07-01T16:30:00Z"), "Europe/Lisbon"); // 1050 (17:30)
  */
 export function minutesInZone(date: Date, timeZone: string): number {
-  const [hours, minutes] = new Intl.DateTimeFormat("en-GB", {
+  const [hours, minutes] = new Intl.DateTimeFormat("en-US", {
     timeZone,
     hour: "2-digit",
     minute: "2-digit",
