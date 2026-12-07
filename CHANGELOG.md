@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/time-web-library`, newest first.
 
+## 0.3.0
+
+Actions named by their verb: the export path `format-time` is now `time-format` (`formatTime` unchanged); scripts and the prerelease cleanup job follow the new names.
+
 ## 0.2.5
 
 Times are read with en-US (American English, 24-hour) instead of en-GB; the results are the same.

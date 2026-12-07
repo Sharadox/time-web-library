@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { formatTime } from "@sharadox/time-web-library/format-time";
+import { formatTime } from "@sharadox/time-web-library/time-format";
 import { sunTimes } from "@sharadox/time-web-library/sun-time";
 
 // Reference values for Vale do Lobo (Algarve) from the suncalc library (independent implementation), ±3 min.

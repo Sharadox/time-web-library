@@ -1,6 +1,6 @@
 {
   "name": "@sharadox/time-web-library",
-  "version": "0.2.5",
+  "version": "0.3.0",
   "description": "Time for local businesses: minutes in a time zone, 24-hour formatting, opening hours, rounding to a step and sunrise and sunset (with a React hook).",
   "private": false,
   "license": "SEE LICENSE IN LICENSE.md",
@@ -42,7 +42,7 @@
     "format:check": "prettier --check .",
     "type-check": "tsc --noEmit",
     "test:unit": "vitest run --coverage",
-    "documentation": "typedoc",
+    "documentation:build": "typedoc",
     "verify": "turbo run format:check lint type-check test:unit build",
     "prepare": "turborepo-configuration library && (husky || true)",
     "test:benchmark": "vitest bench --run --passWithNoTests"
