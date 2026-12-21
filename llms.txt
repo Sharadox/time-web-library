@@ -9,4 +9,5 @@
 - Peer: react (for the hook). License: Sharadox Open Source License 0.3.0
 - /opening-status openingStatus(now, { days (ISO 1=Mon), periods [{ opens, closes }], timeZone, closures? [{ from, to } dates, inclusive] }) → { open, closure?, change { day, time, inDays, date } }; nextClosure(now, hours) (earliest not ended); reopening(closure, hours) (first open date after)
 - /copyright-years <CopyrightYears since={1996} /> → "1996–<current year>" or "<year>" in the first year; the browser writes the current year after hydration
+- /day-add addDays("yyyy-mm-dd", days) → "yyyy-mm-dd" days later (negative: earlier); no time zone involved
 - /zoned-time zonedTime("yyyy-mm-dd", "hh:mm", zone) → Date (skipped time read after the jump, repeated time its later one; RangeError if invalid); zonedParts(instant, zone) → { date, minutes, weekday }
