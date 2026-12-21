@@ -1,32 +1,11 @@
+import { addDays } from "@sharadox/time-web-library/day-add";
+import { zonedParts } from "@sharadox/time-web-library/zoned-time";
 import type { Closure, OpeningHours, OpeningStatus } from "@sharadox/time-web-library/opening-status/type";
 
 const minutes = (time: string) => {
   const [hours, rest] = time.split(":");
   return Number(hours) * 60 + Number(rest);
 };
-
-/** The date, weekday (ISO) and minutes since midnight at a moment, on a time zone's calendar and clock. */
-function localNow(moment: Date, timeZone: string) {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-US", {
-      timeZone,
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "numeric",
-      minute: "numeric",
-      hourCycle: "h23",
-    })
-      .formatToParts(moment)
-      .map((part) => [part.type, part.value]),
-  );
-  const date = `${parts.year}-${parts.month}-${parts.day}`;
-  return { date, minute: Number(parts.hour) * 60 + Number(parts.minute) };
-}
-
-/** A calendar date some days later: addDays("2026-12-31", 1) is "2027-01-01". */
-const addDays = (date: string, days: number) =>
-  new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 
 /** The ISO weekday of a calendar date (1 is Monday). */
 const weekdayOf = (date: string) => ((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7) + 1;
@@ -46,17 +25,17 @@ const closureOn = <Gap extends Closure>(hours: OpeningHours<Gap>, date: string) 
  * // { open: true, change: { day: 3, time: "18:00", inDays: 0, date: "2026-11-18" } }
  */
 export function openingStatus<Gap extends Closure>(moment: Date, hours: OpeningHours<Gap>): OpeningStatus<Gap> {
-  const now = localNow(moment, hours.timeZone);
+  const now = zonedParts(moment, hours.timeZone);
   const periods = [...hours.periods].sort((first, second) => minutes(first.opens) - minutes(second.opens));
   const closure = closureOn(hours, now.date);
   const openOn = (date: string) => hours.days.includes(weekdayOf(date)) && !closureOn(hours, date);
   const today = { day: weekdayOf(now.date), date: now.date, inDays: 0 };
   if (openOn(now.date)) {
     const current = periods.find(
-      (period) => minutes(period.opens) <= now.minute && now.minute < minutes(period.closes),
+      (period) => minutes(period.opens) <= now.minutes && now.minutes < minutes(period.closes),
     );
     if (current) return { open: true, change: { ...today, time: current.closes } };
-    const later = periods.find((period) => now.minute < minutes(period.opens));
+    const later = periods.find((period) => now.minutes < minutes(period.opens));
     if (later) return { open: false, change: { ...today, time: later.opens } };
   }
   // A year ahead is plenty: longer closures than that are not opening hours.
@@ -80,7 +59,7 @@ export function openingStatus<Gap extends Closure>(moment: Date, hours: OpeningH
  * nextClosure(new Date("2026-11-20"), hours); // { from: "2026-12-12", to: "2027-01-03" }
  */
 export function nextClosure<Gap extends Closure>(moment: Date, hours: OpeningHours<Gap>): Gap | undefined {
-  const today = localNow(moment, hours.timeZone).date;
+  const today = zonedParts(moment, hours.timeZone).date;
   return [...(hours.closures ?? [])]
     .sort((first, second) => first.from.localeCompare(second.from))
     .find((closure) => closure.to >= today);
