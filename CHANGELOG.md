@@ -4,7 +4,7 @@ What changed in each version of `@sharadox/time-web-library`, newest first.
 
 ## 0.4.0
 
-`zonedTime` and `zonedParts` (from reminder-web-library): a wall clock in a time zone to its instant and back, the days the clocks change included; `addDays` for calendar dates.
+`zonedTime` and `zonedParts` (from reminder-web-library): a wall clock in a time zone to its instant and back, the days the clocks change included.
 
 ## 0.3.0
 
