@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/time-web-library`, newest first.
 
+## 0.4.0
+
+`zonedTime` and `zonedParts` (from reminder-web-library): a wall clock in a time zone to its instant and back, the days the clocks change included; `addDays` for calendar dates.
+
 ## 0.3.0
 
 Actions named by their verb: the export path `format-time` is now `time-format` (`formatTime` unchanged); scripts and the prerelease cleanup job follow the new names.
