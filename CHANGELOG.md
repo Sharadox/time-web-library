@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/time-web-library`, newest first.
 
+## 0.5.1
+
+Uses web-library 0.12.1-development.75, so the Luis Pires Decor sites install one copy of it.
+
 ## 0.5.0
 
 Calendar days: `addDays(date, days)` (`day-add`) moves a `yyyy-mm-dd` date by whole days, never shifted by the clocks changing. `openingStatus` reads its clock with `zonedParts` and its days with `addDays` instead of copies of its own.
