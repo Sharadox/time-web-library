@@ -4,6 +4,7 @@ Time for local businesses' websites, always in the place's own time zone, whatev
 
 - **`minutesInZone(date, zone)`:** minutes since midnight there.
 - **`formatTime(date, zone)`:** "17:28" on a 24-hour clock.
+- **`nameTimeZone(date, zone, language)`:** the zone's name to put after a time, in the language's own words ("Portugal Time", "Hora de Nova Iorque", "GMT+0").
 - **`openState(now, from, to, zone)`:** "before", "open" or "after" today's hours.
 - **`roundDown(date, step, before?)`:** suggested times, for example 45 minutes before sunset on the quarter hour.
 - **`sunTimes(date, latitude, longitude)`:** sunrise and sunset (NOAA approximation, ±1–2 minutes).
@@ -25,6 +26,7 @@ pnpm add @sharadox/time-web-library
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `…/zone-minute`     | `minutesInZone(date, timeZone)`                                                                                                                                                                                                                                              |
 | `…/time-format`     | `formatTime(date, timeZone)`                                                                                                                                                                                                                                                 |
+| `…/time-zone-name`  | `nameTimeZone(date, timeZone, language)`: the short generic name, else the long generic one, else the short offset                                                                                                                                                           |
 | `…/open-state`      | `openState(now, from, to, timeZone)`; `OpenState` and `TimeOfDay` in `…/open-state/type`                                                                                                                                                                                     |
 | `…/round-down`      | `roundDown(date, step, before = 0)`                                                                                                                                                                                                                                          |
 | `…/sun-time`        | `sunTimes(date, latitude, longitude)` → `{ rise, set }`                                                                                                                                                                                                                      |
