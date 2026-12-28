@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/time-web-library`, newest first.
 
+## 0.6.0
+
+nameTimeZone(date, timeZone, language): a time zone's name in the language's own words, to put after a time.
+
 ## 0.5.1
 
 Uses web-library 0.12.1-development.75, so the Luis Pires Decor sites install one copy of it.
