@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/time-web-library`, newest first.
 
+## 0.6.1
+
+Documentation from its JSDoc: documentation.json, llms.txt and a short README, written by documentation-generate; a shorter agent guide.
+
 ## 0.6.0
 
 nameTimeZone(date, timeZone, language): a time zone's name in the language's own words, to put after a time.

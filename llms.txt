@@ -1,13 +1,86 @@
 # @sharadox/time-web-library
 
-> Time-zone-correct time helpers for local business sites.
+> Time for local businesses: minutes in a time zone, 24-hour formatting, opening hours, rounding to a step and sunrise and sunset (with a React hook).
 
-- /zone-minute minutesInZone(date, zone); /time-format formatTime(date, zone) → "HH:MM"; /time-zone-name nameTimeZone(date, zone, language) → "Portugal Time" | "Eastern Time" | "Hora de Nova Iorque" | "GMT+0" (short generic, else long generic, else short offset; pt uses pt-PT)
-- /open-state openState(now, [h,m], [h,m], zone) → "before"|"open"|"after"
-- /round-down roundDown(date, stepMinutes, beforeMinutes=0) → Date
-- /sun-time sunTimes(date, lat, lng) → { rise, set }; /sun-today useSunToday(lat, lng) → { rise, set, now, tomorrow } | null ("use client")
-- Peer: react (for the hook). License: Sharadox Open Source License 0.3.0
-- /opening-status openingStatus(now, { days (ISO 1=Mon), periods [{ opens, closes }], timeZone, closures? [{ from, to } dates, inclusive] }) → { open, closure?, change { day, time, inDays, date } }; nextClosure(now, hours) (earliest not ended); reopening(closure, hours) (first open date after)
-- /copyright-years <CopyrightYears since={1996} /> → "1996–<current year>" or "<year>" in the first year; the browser writes the current year after hydration
-- /day-add addDays("yyyy-mm-dd", days) → "yyyy-mm-dd" days later (negative: earlier); no time zone involved
-- /zoned-time zonedTime("yyyy-mm-dd", "hh:mm", zone) → Date (skipped time read after the jump, repeated time its later one; RangeError if invalid); zonedParts(instant, zone) → { date, minutes, weekday }
+Full documentation: https://sharadox.com/en/documentation/time-web-library
+
+Time for local businesses' websites, always in the place's own time zone, whatever the visitor's:
+
+- **`minutesInZone(date, zone)`:** minutes since midnight there.
+- **`formatTime(date, zone)`:** "17:28" on a 24-hour clock.
+- **`nameTimeZone(date, zone, language)`:** the zone's name to put after a time, in the language's own words ("Portugal Time", "Hora de Nova Iorque", "GMT+0").
+- **`openState(now, from, to, zone)`:** "before", "open" or "after" today's hours.
+- **`roundDown(date, step, before?)`:** suggested times, for example 45 minutes before sunset on the quarter hour.
+- **`sunTimes(date, latitude, longitude)`:** sunrise and sunset (NOAA approximation, ±1–2 minutes).
+- **`useSunToday(latitude, longitude)`:** today's sun, or tomorrow's once it has set, refreshed every minute.
+- **`openingStatus(now, hours)`:** whether a place is open, from its weekly hours (with breaks) and closures (holidays), and when that next changes. `nextClosure` and `reopening` announce a closure ahead.
+- **`addDays(date, days)`:** calendar arithmetic on `yyyy-mm-dd` dates, never shifted by the clocks changing.
+- **`zonedTime(date, time, zone)` and `zonedParts(instant, zone)`:** a wall clock in a time zone to its instant and back, the days the clocks change included.
+- **`<CopyrightYears since={1996} />`:** "1996–2026", or just "2026" in the first year; the current year moves on by itself.
+
+## Install
+
+```sh
+pnpm add @sharadox/time-web-library
+```
+
+## API
+
+Each export in a line: its signature and the first sentence of its JSDoc. Its properties, examples and the rest of its words: https://sharadox.com/en/documentation/time-web-library.
+
+### `@sharadox/time-web-library/copyright-years`
+
+- `CopyrightYears(properties: CopyrightYearsProperties): Element`: The years for a copyright line, from the first year to the current one: "1996–2026", or just "2026" while the first year lasts.
+- `interface CopyrightYearsProperties`
+
+### `@sharadox/time-web-library/day-add`
+
+- `addDays(date: string, days: number): string`: The calendar date `days` after (or, negative, before) a calendar date, both `yyyy-mm-dd`.
+
+### `@sharadox/time-web-library/open-state`
+
+- `openState(now: Date, from: TimeOfDay, to: TimeOfDay, timeZone: string): OpenState`: Whether a place with daily hours `from`–`to` is open at `now`, in the place's time zone.
+- `type OpenState = "open" | "before" | "after"`: Before opening, open, or after closing — today, in the place's time zone.
+- `type TimeOfDay = readonly [number, number]`: A time of day as [hours, minutes].
+
+### `@sharadox/time-web-library/opening-status`
+
+- `openingStatus(moment: Date, hours: OpeningHours<Gap>): OpeningStatus<Gap>`: Whether a place is open at a moment, on its own clock (whatever the visitor's time zone), and when that next changes: the closing time while open, or the next opening (later today, or the next open day, past any closure) while closed.
+- `nextClosure(moment: Date, hours: OpeningHours<Gap>): Gap | undefined`: The closure still to come or under way at a moment (the earliest that has not ended), to announce it ahead.
+- `reopening(closure: Gap, hours: OpeningHours<Gap>): string`: The first open day after a closure, on the place's calendar: when it reopens.
+- `interface Closure`: Days a place is shut outside its usual hours, as dates on its own calendar (both included).
+- `interface OpeningHours`: A place's usual hours, the time zone they are in, and any closures.
+- `interface OpeningStatus`: Whether the place is open at a moment, and when that next changes.
+
+### `@sharadox/time-web-library/round-down`
+
+- `roundDown(date: Date, step: number, before?: number): Date`: The instant rounded down to a step of minutes (UTC minutes, so every time zone with whole-hour offsets agrees), after moving it back by `before` minutes.
+
+### `@sharadox/time-web-library/sun-time`
+
+- `sunTimes(date: Date, latitude: number, longitude: number): SunTimes`: Sunrise and sunset for a date and place (NOAA solar position approximation, ±1–2 minutes).
+- `interface SunTimes`: Sunrise and sunset as real instants, so they can be formatted in any timezone.
+
+### `@sharadox/time-web-library/sun-today`
+
+- `useSunToday(latitude: number, longitude: number): SunToday | null`: Today's sunrise and sunset at a place (tomorrow's once the sun has set), refreshed every minute.
+- `interface SunToday`: Sun times for the relevant evening, plus the moment they were computed for.
+
+### `@sharadox/time-web-library/time-format`
+
+- `formatTime(date: Date, timeZone: string): string`: "HH:MM" on a 24-hour clock in a time zone.
+
+### `@sharadox/time-web-library/time-zone-name`
+
+- `nameTimeZone(date: Date, timeZone: string, language: string): string`: A time zone's name in a language's own words, to put after a time: the short generic name when it names a place or region ("Portugal Time", "Hora de Nova Iorque"), else the long generic one ("Eastern Time"), and the short offset ("GMT+0", "GMT+3") for a zone Intl names only by its offset.
+
+### `@sharadox/time-web-library/zone-minute`
+
+- `minutesInZone(date: Date, timeZone: string): number`: Minutes since midnight in a time zone for an instant, whatever the visitor's own time zone.
+
+### `@sharadox/time-web-library/zoned-time`
+
+- `zonedParts(instant: Date, timeZone: string): ZonedParts`: What a wall clock in `timeZone` shows at `instant`: the date, the minutes since midnight and the weekday.
+- `zonedTime(date: string, time: string, timeZone: string): Date`: The instant a wall clock in `timeZone` shows `time` (`hh:mm`, 24-hour) on `date` (`yyyy-mm-dd`).
+- `type Weekday = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday"`: A day of the week, in English, lowercase.
+- `interface ZonedParts`: What a wall clock in a time zone shows at an instant.
