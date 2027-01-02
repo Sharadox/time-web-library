@@ -1,0 +1,463 @@
+{
+  "name": "@sharadox/time-web-library",
+  "description": "Time for local businesses: minutes in a time zone, 24-hour formatting, opening hours, rounding to a step and sunrise and sunset (with a React hook).",
+  "homepage": "https://sharadox.com/en/documentation/time-web-library",
+  "install": "pnpm add @sharadox/time-web-library",
+  "guide": "Time for local businesses' websites, always in the place's own time zone, whatever the visitor's:\n\n- **`minutesInZone(date, zone)`:** minutes since midnight there.\n- **`formatTime(date, zone)`:** \"17:28\" on a 24-hour clock.\n- **`nameTimeZone(date, zone, language)`:** the zone's name to put after a time, in the language's own words (\"Portugal Time\", \"Hora de Nova Iorque\", \"GMT+0\").\n- **`openState(now, from, to, zone)`:** \"before\", \"open\" or \"after\" today's hours.\n- **`roundDown(date, step, before?)`:** suggested times, for example 45 minutes before sunset on the quarter hour.\n- **`sunTimes(date, latitude, longitude)`:** sunrise and sunset (NOAA approximation, ±1–2 minutes).\n- **`useSunToday(latitude, longitude)`:** today's sun, or tomorrow's once it has set, refreshed every minute.\n- **`openingStatus(now, hours)`:** whether a place is open, from its weekly hours (with breaks) and closures (holidays), and when that next changes. `nextClosure` and `reopening` announce a closure ahead.\n- **`addDays(date, days)`:** calendar arithmetic on `yyyy-mm-dd` dates, never shifted by the clocks changing.\n- **`zonedTime(date, time, zone)` and `zonedParts(instant, zone)`:** a wall clock in a time zone to its instant and back, the days the clocks change included.\n- **`<CopyrightYears since={1996} />`:** \"1996–2026\", or just \"2026\" in the first year; the current year moves on by itself.",
+  "modules": [
+    {
+      "name": "copyright-years",
+      "summary": "",
+      "exports": [
+        {
+          "name": "CopyrightYears",
+          "kind": "component",
+          "import": "@sharadox/time-web-library/copyright-years",
+          "signatures": ["CopyrightYears(properties: CopyrightYearsProperties): Element"],
+          "summary": "The years for a copyright line, from the first year to the current one: \"1996–2026\", or just \"2026\" while the\nfirst year lasts. The clock is read only in the browser (building a page ahead of time may not read it, and it\nwould go out of date): the built page shows the first year, and the browser writes in its own at once.",
+          "examples": ["<p>© <CopyrightYears since={1996} /> Example, Lda.</p>"],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "CopyrightYearsProperties",
+          "kind": "interface",
+          "import": "@sharadox/time-web-library/copyright-years/type",
+          "signatures": ["interface CopyrightYearsProperties"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "since",
+              "type": "number",
+              "optional": false,
+              "summary": "The first year, for example the year the company was founded.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "day-add",
+      "summary": "",
+      "exports": [
+        {
+          "name": "addDays",
+          "kind": "function",
+          "import": "@sharadox/time-web-library/day-add",
+          "signatures": ["addDays(date: string, days: number): string"],
+          "summary": "The calendar date `days` after (or, negative, before) a calendar date, both `yyyy-mm-dd`. Calendar days have no\ntime zone, so the clocks changing never shifts the answer.",
+          "examples": ["addDays(\"2026-12-31\", 1); // \"2027-01-01\"\naddDays(\"2027-01-01\", -1); // \"2026-12-31\""],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "open-state",
+      "summary": "",
+      "exports": [
+        {
+          "name": "openState",
+          "kind": "function",
+          "import": "@sharadox/time-web-library/open-state",
+          "signatures": ["openState(now: Date, from: TimeOfDay, to: TimeOfDay, timeZone: string): OpenState"],
+          "summary": "Whether a place with daily hours `from`–`to` is open at `now`, in the place's time zone.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "OpenState",
+          "kind": "type",
+          "import": "@sharadox/time-web-library/open-state/type",
+          "signatures": ["type OpenState = \"open\" | \"before\" | \"after\""],
+          "summary": "Before opening, open, or after closing — today, in the place's time zone.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "TimeOfDay",
+          "kind": "type",
+          "import": "@sharadox/time-web-library/open-state/type",
+          "signatures": ["type TimeOfDay = readonly [number, number]"],
+          "summary": "A time of day as [hours, minutes].",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "opening-status",
+      "summary": "",
+      "exports": [
+        {
+          "name": "openingStatus",
+          "kind": "function",
+          "import": "@sharadox/time-web-library/opening-status",
+          "signatures": ["openingStatus(moment: Date, hours: OpeningHours<Gap>): OpeningStatus<Gap>"],
+          "summary": "Whether a place is open at a moment, on its own clock (whatever the visitor's time zone), and when that next\nchanges: the closing time while open, or the next opening (later today, or the next open day, past any closure)\nwhile closed. During a closure it says which.",
+          "examples": [
+            "openingStatus(new Date(), { days: [1, 2, 3, 4, 5], periods: [{ opens: \"09:00\", closes: \"18:00\" }],\n  timeZone: \"Europe/Lisbon\", closures: [{ from: \"2026-12-24\", to: \"2026-12-26\" }] });\n// { open: true, change: { day: 3, time: \"18:00\", inDays: 0, date: \"2026-11-18\" } }"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "nextClosure",
+          "kind": "function",
+          "import": "@sharadox/time-web-library/opening-status",
+          "signatures": ["nextClosure(moment: Date, hours: OpeningHours<Gap>): Gap | undefined"],
+          "summary": "The closure still to come or under way at a moment (the earliest that has not ended), to announce it ahead.",
+          "examples": ["nextClosure(new Date(\"2026-11-20\"), hours); // { from: \"2026-12-12\", to: \"2027-01-03\" }"],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "reopening",
+          "kind": "function",
+          "import": "@sharadox/time-web-library/opening-status",
+          "signatures": ["reopening(closure: Gap, hours: OpeningHours<Gap>): string"],
+          "summary": "The first open day after a closure, on the place's calendar: when it reopens.",
+          "examples": ["reopening({ from: \"2026-12-12\", to: \"2027-01-03\" }, hours); // \"2027-01-04\""],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "Closure",
+          "kind": "interface",
+          "import": "@sharadox/time-web-library/opening-status/type",
+          "signatures": ["interface Closure"],
+          "summary": "Days a place is shut outside its usual hours, as dates on its own calendar (both included).",
+          "examples": [],
+          "members": [
+            {
+              "name": "from",
+              "type": "string",
+              "optional": false,
+              "summary": "\"2026-12-12\".",
+              "default": ""
+            },
+            {
+              "name": "to",
+              "type": "string",
+              "optional": false,
+              "summary": "\"2027-01-03\".",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "OpeningHours",
+          "kind": "interface",
+          "import": "@sharadox/time-web-library/opening-status/type",
+          "signatures": ["interface OpeningHours"],
+          "summary": "A place's usual hours, the time zone they are in, and any closures.",
+          "examples": [],
+          "members": [
+            {
+              "name": "days",
+              "type": "readonly number[]",
+              "optional": false,
+              "summary": "ISO weekdays: 1 is Monday, 7 is Sunday.",
+              "default": ""
+            },
+            {
+              "name": "periods",
+              "type": "readonly { opens: string; closes: string }[]",
+              "optional": false,
+              "summary": "Open periods each of those days, on a 24-hour clock: \"09:00\".",
+              "default": ""
+            },
+            {
+              "name": "timeZone",
+              "type": "string",
+              "optional": false,
+              "summary": "For example \"Europe/Lisbon\".",
+              "default": ""
+            },
+            {
+              "name": "closures",
+              "type": "readonly Gap[]",
+              "optional": true,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "OpeningStatus",
+          "kind": "interface",
+          "import": "@sharadox/time-web-library/opening-status/type",
+          "signatures": ["interface OpeningStatus"],
+          "summary": "Whether the place is open at a moment, and when that next changes.",
+          "examples": [],
+          "members": [
+            {
+              "name": "open",
+              "type": "boolean",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "closure",
+              "type": "Gap",
+              "optional": true,
+              "summary": "The closure it is shut for right now, if any.",
+              "default": ""
+            },
+            {
+              "name": "change",
+              "type": "{ day: number; time: string; inDays: number; date: string }",
+              "optional": false,
+              "summary": "When it next closes (if open) or opens (if closed).",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "round-down",
+      "summary": "",
+      "exports": [
+        {
+          "name": "roundDown",
+          "kind": "function",
+          "import": "@sharadox/time-web-library/round-down",
+          "signatures": ["roundDown(date: Date, step: number, before?: number): Date"],
+          "summary": "The instant rounded down to a step of minutes (UTC minutes, so every time zone with whole-hour offsets agrees),\nafter moving it back by `before` minutes. Handy for suggested times: 45 minutes before sunset, on the quarter hour.",
+          "examples": ["roundDown(new Date(\"2026-07-01T20:52:00Z\"), 15, 45); // 2026-07-01T20:00:00Z"],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "sun-time",
+      "summary": "",
+      "exports": [
+        {
+          "name": "sunTimes",
+          "kind": "function",
+          "import": "@sharadox/time-web-library/sun-time",
+          "signatures": ["sunTimes(date: Date, latitude: number, longitude: number): SunTimes"],
+          "summary": "Sunrise and sunset for a date and place (NOAA solar position approximation, ±1–2 minutes).",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "SunTimes",
+          "kind": "interface",
+          "import": "@sharadox/time-web-library/sun-time/type",
+          "signatures": ["interface SunTimes"],
+          "summary": "Sunrise and sunset as real instants, so they can be formatted in any timezone.",
+          "examples": [],
+          "members": [
+            {
+              "name": "rise",
+              "type": "Date",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "set",
+              "type": "Date",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "sun-today",
+      "summary": "",
+      "exports": [
+        {
+          "name": "useSunToday",
+          "kind": "function",
+          "import": "@sharadox/time-web-library/sun-today",
+          "signatures": ["useSunToday(latitude: number, longitude: number): SunToday | null"],
+          "summary": "Today's sunrise and sunset at a place (tomorrow's once the sun has set), refreshed every minute. Null until mounted.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "SunToday",
+          "kind": "interface",
+          "import": "@sharadox/time-web-library/sun-today/type",
+          "signatures": ["interface SunToday"],
+          "summary": "Sun times for the relevant evening, plus the moment they were computed for.",
+          "examples": [],
+          "members": [
+            {
+              "name": "rise",
+              "type": "Date",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "set",
+              "type": "Date",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "now",
+              "type": "Date",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "tomorrow",
+              "type": "boolean",
+              "optional": false,
+              "summary": "After today's sunset these are tomorrow's times.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "time-format",
+      "summary": "",
+      "exports": [
+        {
+          "name": "formatTime",
+          "kind": "function",
+          "import": "@sharadox/time-web-library/time-format",
+          "signatures": ["formatTime(date: Date, timeZone: string): string"],
+          "summary": "\"HH:MM\" on a 24-hour clock in a time zone.",
+          "examples": ["formatTime(new Date(\"2026-07-01T16:28:00Z\"), \"Europe/Lisbon\"); // \"17:28\""],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "time-zone-name",
+      "summary": "",
+      "exports": [
+        {
+          "name": "nameTimeZone",
+          "kind": "function",
+          "import": "@sharadox/time-web-library/time-zone-name",
+          "signatures": ["nameTimeZone(date: Date, timeZone: string, language: string): string"],
+          "summary": "A time zone's name in a language's own words, to put after a time: the short generic name when it names a place\nor region (\"Portugal Time\", \"Hora de Nova Iorque\"), else the long generic one (\"Eastern Time\"), and the short\noffset (\"GMT+0\", \"GMT+3\") for a zone Intl names only by its offset. `language` is a BCP 47 tag (`en`, `pt`).",
+          "examples": [
+            "`${formatTime(date, \"Europe/Lisbon\")} (${nameTimeZone(date, \"Europe/Lisbon\", \"en\")})`; // \"14:30 (Portugal Time)\""
+          ],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "zone-minute",
+      "summary": "",
+      "exports": [
+        {
+          "name": "minutesInZone",
+          "kind": "function",
+          "import": "@sharadox/time-web-library/zone-minute",
+          "signatures": ["minutesInZone(date: Date, timeZone: string): number"],
+          "summary": "Minutes since midnight in a time zone for an instant, whatever the visitor's own time zone.",
+          "examples": ["minutesInZone(new Date(\"2026-07-01T16:30:00Z\"), \"Europe/Lisbon\"); // 1050 (17:30)"],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "zoned-time",
+      "summary": "",
+      "exports": [
+        {
+          "name": "zonedParts",
+          "kind": "function",
+          "import": "@sharadox/time-web-library/zoned-time",
+          "signatures": ["zonedParts(instant: Date, timeZone: string): ZonedParts"],
+          "summary": "What a wall clock in `timeZone` shows at `instant`: the date, the minutes since midnight and the weekday.",
+          "examples": [
+            "zonedParts(new Date(\"2027-07-04T23:30:00Z\"), \"Europe/Lisbon\"); // { date: \"2027-07-05\", minutes: 30, weekday: \"monday\" }"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "zonedTime",
+          "kind": "function",
+          "import": "@sharadox/time-web-library/zoned-time",
+          "signatures": ["zonedTime(date: string, time: string, timeZone: string): Date"],
+          "summary": "The instant a wall clock in `timeZone` shows `time` (`hh:mm`, 24-hour) on `date` (`yyyy-mm-dd`). A time skipped\nwhen the clocks go forward is read as that time after the jump (01:30 in Lisbon on the spring night is 02:30); a\ntime that happens twice when they go back is its later one. Throws `RangeError` for a date or time that isn't one.",
+          "examples": ["zonedTime(\"2027-07-05\", \"09:00\", \"Europe/Lisbon\"); // 2027-07-05T08:00:00.000Z"],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "Weekday",
+          "kind": "type",
+          "import": "@sharadox/time-web-library/zoned-time/type",
+          "signatures": [
+            "type Weekday = \"monday\" | \"tuesday\" | \"wednesday\" | \"thursday\" | \"friday\" | \"saturday\" | \"sunday\""
+          ],
+          "summary": "A day of the week, in English, lowercase.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "ZonedParts",
+          "kind": "interface",
+          "import": "@sharadox/time-web-library/zoned-time/type",
+          "signatures": ["interface ZonedParts"],
+          "summary": "What a wall clock in a time zone shows at an instant.",
+          "examples": [],
+          "members": [
+            {
+              "name": "date",
+              "type": "string",
+              "optional": false,
+              "summary": "The date there, `yyyy-mm-dd`.",
+              "default": ""
+            },
+            {
+              "name": "minutes",
+              "type": "number",
+              "optional": false,
+              "summary": "The minutes since midnight there (0–1439).",
+              "default": ""
+            },
+            {
+              "name": "weekday",
+              "type": "Weekday",
+              "optional": false,
+              "summary": "The day of the week there.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    }
+  ]
+}
